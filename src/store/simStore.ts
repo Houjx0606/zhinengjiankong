@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Device, EnvReading, LogEvent, LogLevel, Rule, SceneId } from "../types";
 import { initialDevices, initialEnv, initialRules } from "../data/presets";
 import { applyActions, describeAction, evalRule } from "../engine/ruleEngine";
+import { loadPersisted, savePersisted } from "./persist";
 
 let eventSeq = 0;
 const mkEvent = (sceneId: SceneId, level: LogLevel, message: string, simTs: number): LogEvent => ({
@@ -22,7 +23,10 @@ export interface SimState {
   simTs: number; // 模拟时钟（秒）
   speed: 0 | 1 | 10 | 60;
   running: boolean;
+  hydrated: boolean; // 本地存档是否已尝试载入（载入完成前不启动时钟）
 
+  hydrate: () => Promise<void>;
+  resetAll: () => Promise<void>;
   setSpeed: (s: 0 | 1 | 10 | 60) => void;
   toggleRule: (id: string) => void;
   upsertRule: (rule: Rule) => void;
@@ -163,6 +167,51 @@ export const useSimStore = create<SimState>((set, get) => ({
   simTs: 0,
   speed: 1,
   running: true,
+  hydrated: false,
+
+  /** 启动时载入存档：成功则整体恢复，失败/无档则沿用预置数据 */
+  hydrate: async () => {
+    const saved = await loadPersisted();
+    if (saved) {
+      set({
+        devices: saved.devices,
+        envs: saved.envs,
+        rules: saved.rules,
+        logs: [
+          mkEvent("dorm", "info", `已从本地存档恢复：存档时间 ${new Date(saved.savedAt).toLocaleString()}`, 0),
+          ...saved.logs,
+        ].slice(0, 200),
+        simTs: saved.simTs,
+        speed: saved.speed,
+        running: saved.speed > 0,
+        hydrated: true,
+      });
+      return;
+    }
+    set({ hydrated: true });
+  },
+
+  /** 恢复到预置初始状态，并清空存档 */
+  resetAll: async () => {
+    set({
+      devices: initialDevices,
+      envs: initialEnv,
+      rules: initialRules,
+      logs: [mkEvent("dorm", "info", "已恢复出厂设置，预置数据已重新载入", 0)],
+      simTs: 0,
+      speed: 1,
+      running: true,
+      hydrated: true,
+    });
+    await savePersisted({
+      devices: initialDevices,
+      envs: initialEnv,
+      rules: initialRules,
+      logs: [],
+      simTs: 0,
+      speed: 1,
+    });
+  },
 
   setSpeed: (s) => set({ speed: s, running: s > 0 }),
 
@@ -224,7 +273,7 @@ export const useSimStore = create<SimState>((set, get) => ({
 
   tick: (realDtSec) => {
     const st = get();
-    if (!st.running) return;
+    if (!st.running || !st.hydrated) return;
     const simDt = realDtSec * st.speed; // 模拟秒
     const simTs = st.simTs + simDt;
 
