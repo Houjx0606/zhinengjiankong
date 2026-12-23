@@ -30,11 +30,27 @@
 
 ## 三、运行截图
 
-> 以下为 Web 端同源界面的运行效果（与 Android 端共用同一套业务逻辑与数据）。
+> 以下为安卓端真机运行画面（深色主题）。点击任一图片可查看大图。
 
-| 仪表盘 | 场景控制 | 规则编排 | 事件日志 |
-| :---: | :---: | :---: | :---: |
-| ![仪表盘](screenshots/01-dashboard.jpg) | ![场景控制](screenshots/02-scene.jpg) | ![规则编排](screenshots/03-rules.jpg) | ![事件日志](screenshots/04-console.jpg) |
+### 主界面
+
+| 总览驾驶舱 | 规则编排器 |
+| :---: | :---: |
+| ![总览驾驶舱](screenshots/01-dashboard.jpg) | ![规则编排器](screenshots/06-rules.jpg) |
+
+| 仿真控制台 |
+| :---: |
+| ![仿真控制台](screenshots/07-console.jpg) |
+
+### 四大场景
+
+| 智能宿舍 | 智能家居 |
+| :---: | :---: |
+| ![智能宿舍](screenshots/02-scene-dorm.jpg) | ![智能家居](screenshots/03-scene-home.jpg) |
+
+| 虚拟机器人 | 智能温室 |
+| :---: | :---: |
+| ![虚拟机器人](screenshots/04-scene-robot.jpg) | ![智能温室](screenshots/05-scene-greenhouse.jpg) |
 
 ## 四、开发环境
 
